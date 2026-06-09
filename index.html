@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SGPA Calculator — PBCE CSE Sem IV</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --card: #1a1a24;
+    --border: #2a2a3a;
+    --accent: #7c6af7;
+    --accent2: #f7c26a;
+    --green: #4ade80;
+    --red: #f87171;
+    --text: #e8e8f0;
+    --muted: #7070a0;
+    --radius: 14px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 60px;
+  }
+
+  header {
+    text-align: center;
+    padding: 40px 0 32px;
+  }
+
+  .badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-size: clamp(26px, 5vw, 40px);
+    font-weight: 700;
+    background: linear-gradient(135deg, #fff 30%, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .container {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 32px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 10px;
+    transition: border-color 0.2s;
+  }
+
+  .card:hover { border-color: var(--accent); }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .subject-name {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text);
+  }
+
+  .subject-type {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    background: var(--surface);
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  .inputs-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .inputs-row.single { grid-template-columns: 1fr; }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  label {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  input[type="number"] {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 10px 14px;
+    width: 100%;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -moz-appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  input[type="number"]:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(124,106,247,0.15);
+  }
+
+  input[type="number"].error { border-color: var(--red); }
+
+  .gp-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 8px 12px;
+    background: var(--surface);
+    border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    min-height: 36px;
+  }
+
+  .gp-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .gp-text { color: var(--muted); }
+  .gp-text.active { color: var(--text); }
+  .gp-grade { margin-left: auto; font-weight: 600; }
+
+  .gp-O  { color: #a78bfa; }
+  .gp-Ap { color: #60a5fa; }
+  .gp-A  { color: var(--green); }
+  .gp-Bp { color: var(--accent2); }
+  .gp-B  { color: #fb923c; }
+  .gp-P  { color: #94a3b8; }
+  .gp-F  { color: var(--red); }
+
+  .dot-O  { background: #a78bfa; }
+  .dot-Ap { background: #60a5fa; }
+  .dot-A  { background: var(--green); }
+  .dot-Bp { background: var(--accent2); }
+  .dot-B  { background: #fb923c; }
+  .dot-P  { background: #94a3b8; }
+  .dot-F  { background: var(--red); }
+
+  .calc-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--accent), #9d8df7);
+    border: none;
+    border-radius: var(--radius);
+    color: white;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 28px;
+    letter-spacing: 0.5px;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .calc-btn:hover { opacity: 0.9; }
+  .calc-btn:active { transform: scale(0.99); }
+
+  .result-box {
+    display: none;
+    margin-top: 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    text-align: center;
+  }
+
+  .result-box.show { display: block; animation: fadeIn 0.4s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .sgpa-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 64px;
+    font-weight: 700;
+    line-height: 1;
+    margin: 8px 0;
+  }
+
+  .sgpa-label {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 4px;
+  }
+
+  .sgpa-verdict {
+    font-size: 15px;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+
+  .result-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    font-size: 13px;
+    text-align: left;
+  }
+
+  .result-table th {
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .result-table td {
+    padding: 10px 10px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .result-table tr:last-child td { border-bottom: none; }
+
+  .total-row td {
+    font-weight: 700;
+    color: var(--accent2);
+    border-top: 1px solid var(--border);
+  }
+
+  .reset-btn {
+    margin-top: 16px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    padding: 10px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .reset-btn:hover { color: var(--text); border-color: var(--text); }
+
+  .error-msg {
+    color: var(--red);
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 4px;
+    display: none;
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-top: 20px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.8s ease;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="badge">PBCE · CSE · Sem IV · CBCS</div>
+    <h1>SGPA Calculator</h1>
+    <p class="subtitle">Enter your marks · Get your SGPA instantly</p>
+  </header>
+
+  <!-- BIG THEORY -->
+  <div class="section-label">Big Theory — 3 Credits Each</div>
+
+  <div class="card" id="card-oops">
+    <div class="card-header">
+      <span class="subject-name">OOPS</span>
+      <span class="subject-type">100 marks · 3 credits</span>
+    </div>
+    <div class="inputs-row">
+      <div class="input-group">
+        <label>Internal (max 40)</label>
+        <input type="number" id="oops_int" min="0" max="40" placeholder="0–40" oninput="liveGP('oops','big')">
+        <span class="error-msg" id="oops_int_err">Max 40</span>
+      </div>
+      <div class="input-group">
+        <label>External (max 60)</label>
+        <input type="number" id="oops_ext" min="0" max="60" placeholder="0–60" oninput="liveGP('oops','big')">
+        <span class="error-msg" id="oops_ext_err">Max 60</span>
+      </div>
+    </div>
+    <div class="gp-badge" id="oops_gp"><div class="gp-dot" id="oops_dot"></div><span class="gp-text" id="oops_text">Enter marks above</span><span class="gp-grade" id="oops_grade"></span></div>
+  </div>
+
+  <div class="card" id="card-cao">
+    <div class="card-header">
+      <span class="subject-name">CAO</span>
+      <span class="subject-type">100 marks · 3 credits</span>
+    </div>
+    <div class="inputs-row">
+      <div class="input-group">
+        <label>Internal (max 40)</label>
+        <input type="number" id="cao_int" min="0" max="40" placeholder="0–40" oninput="liveGP('cao','big')">
+        <span class="error-msg" id="cao_int_err">Max 40</span>
+      </div>
+      <div class="input-group">
+        <label>External (max 60)</label>
+        <input type="number" id="cao_ext" min="0" max="60" placeholder="0–60" oninput="liveGP('cao','big')">
+        <span class="error-msg" id="cao_ext_err">Max 60</span>
+      </div>
+    </div>
+    <div class="gp-badge" id="cao_gp"><div class="gp-dot" id="cao_dot"></div><span class="gp-text" id="cao_text">Enter marks above</span><span class="gp-grade" id="cao_grade"></span></div>
+  </div>
+
+  <div class="card" id="card-toc">
+    <div class="card-header">
+      <span class="subject-name">TOC</span>
+      <span class="subject-type">100 marks · 3 credits</span>
+    </div>
+    <div class="inputs-row">
+      <div class="input-group">
+        <label>Internal (max 40)</label>
+        <input type="number" id="toc_int" min="0" max="40" placeholder="0–40" oninput="liveGP('toc','big')">
+        <span class="error-msg" id="toc_int_err">Max 40</span>
+      </div>
+      <div class="input-group">
+        <label>External (max 60)</label>
+        <input type="number" id="toc_ext" min="0" max="60" placeholder="0–60" oninput="liveGP('toc','big')">
+        <span class="error-msg" id="toc_ext_err">Max 60</span>
+      </div>
+    </div>
+    <div class="gp-badge" id="toc_gp"><div class="gp-dot" id="toc_dot"></div><span class="gp-text" id="toc_text">Enter marks above</span><span class="gp-grade" id="toc_grade"></span></div>
+  </div>
+
+  <!-- SMALL THEORY -->
+  <div class="section-label">Small Theory — 2 Credits Each</div>
+
+  <div class="card" id="card-etc">
+    <div class="card-header">
+      <span class="subject-name">ETC</span>
+      <span class="subject-type">50 marks · 2 credits</span>
+    </div>
+    <div class="inputs-row">
+      <div class="input-group">
+        <label>Internal (max 20)</label>
+        <input type="number" id="etc_int" min="0" max="20" placeholder="0–20" oninput="liveGP('etc','small')">
+        <span class="error-msg" id="etc_int_err">Max 20</span>
+      </div>
+      <div class="input-group">
+        <label>External (max 30)</label>
+        <input type="number" id="etc_ext" min="0" max="30" placeholder="0–30" oninput="liveGP('etc','small')">
+        <span class="error-msg" id="etc_ext_err">Max 30</span>
+      </div>
+    </div>
+    <div class="gp-badge" id="etc_gp"><div class="gp-dot" id="etc_dot"></div><span class="gp-text" id="etc_text">Enter marks above</span><span class="gp-grade" id="etc_grade"></span></div>
+  </div>
+
+  <div class="card" id="card-mdm">
+    <div class="card-header">
+      <span class="subject-name">MDM</span>
+      <span class="subject-type">50 marks · 2 credits</span>
+    </div>
+    <div class="inputs-row">
+      <div class="input-group">
+        <label>Internal (max 20)</label>
+        <input type="number" id="mdm_int" min="0" max="20" placeholder="0–20" oninput="liveGP('mdm','small')">
+        <span class="error-msg" id="mdm_int_err">Max 20</span>
+      </div>
+      <div class="input-group">
+        <label>External (max 30)</label>
+        <input type="number" id="mdm_ext" min="0" max="30" placeholder="0–30" oninput="liveGP('mdm','small')">
+        <span class="error-msg" id="mdm_ext_err">Max 30</span>
+      </div>
+    </div>
+    <div class="gp-badge" id="mdm_gp"><div class="gp-dot" id="mdm_dot"></div><span class="gp-text" id="mdm_text">Enter marks above</span><span class="gp-grade" id="mdm_grade"></span></div>
+  </div>
+
+  <div class="card" id="card-oe">
+    <div class="card-header">
+      <span class="subject-name">OE</span>
+      <span class="subject-type">50 marks · 2 credits</span>
+    </div>
+    <div class="inputs-row">
+      <div class="input-group">
+        <label>Internal (max 20)</label>
+        <input type="number" id="oe_int" min="0" max="20" placeholder="0–20" oninput="liveGP('oe','small')">
+        <span class="error-msg" id="oe_int_err">Max 20</span>
+      </div>
+      <div class="input-group">
+        <label>External (max 30)</label>
+        <input type="number" id="oe_ext" min="0" max="30" placeholder="0–30" oninput="liveGP('oe','small')">
+        <span class="error-msg" id="oe_ext_err">Max 30</span>
+      </div>
+    </div>
+    <div class="gp-badge" id="oe_gp"><div class="gp-dot" id="oe_dot"></div><span class="gp-text" id="oe_text">Enter marks above</span><span class="gp-grade" id="oe_grade"></span></div>
+  </div>
+
+  <div class="card" id="card-dts">
+    <div class="card-header">
+      <span class="subject-name">DTS</span>
+      <span class="subject-type">50 marks · 2 credits</span>
+    </div>
+    <div class="inputs-row">
+      <div class="input-group">
+        <label>Internal (max 20)</label>
+        <input type="number" id="dts_int" min="0" max="20" placeholder="0–20" oninput="liveGP('dts','small')">
+        <span class="error-msg" id="dts_int_err">Max 20</span>
+      </div>
+      <div class="input-group">
+        <label>External (max 30)</label>
+        <input type="number" id="dts_ext" min="0" max="30" placeholder="0–30" oninput="liveGP('dts','small')">
+        <span class="error-msg" id="dts_ext_err">Max 30</span>
+      </div>
+    </div>
+    <div class="gp-badge" id="dts_gp"><div class="gp-dot" id="dts_dot"></div><span class="gp-text" id="dts_text">Enter marks above</span><span class="gp-grade" id="dts_grade"></span></div>
+  </div>
+
+  <div class="card" id="card-edm">
+    <div class="card-header">
+      <span class="subject-name">EDM</span>
+      <span class="subject-type">50 marks · 2 credits</span>
+    </div>
+    <div class="inputs-row">
+      <div class="input-group">
+        <label>Internal (max 20)</label>
+        <input type="number" id="edm_int" min="0" max="20" placeholder="0–20" oninput="liveGP('edm','small')">
+        <span class="error-msg" id="edm_int_err">Max 20</span>
+      </div>
+      <div class="input-group">
+        <label>External (max 30)</label>
+        <input type="number" id="edm_ext" min="0" max="30" placeholder="0–30" oninput="liveGP('edm','small')">
+        <span class="error-msg" id="edm_ext_err">Max 30</span>
+      </div>
+    </div>
+    <div class="gp-badge" id="edm_gp"><div class="gp-dot" id="edm_dot"></div><span class="gp-text" id="edm_text">Enter marks above</span><span class="gp-grade" id="edm_grade"></span></div>
+  </div>
+
+  <!-- PRACTICALS -->
+  <div class="section-label">Practicals</div>
+
+  <div class="card" id="card-oops_prac">
+    <div class="card-header">
+      <span class="subject-name">OOPS Practical</span>
+      <span class="subject-type">100 marks · 2 credits</span>
+    </div>
+    <div class="inputs-row single">
+      <div class="input-group">
+        <label>Marks (max 100)</label>
+        <input type="number" id="oops_prac" min="0" max="100" placeholder="0–100" oninput="liveGP('oops_prac','prac100')">
+        <span class="error-msg" id="oops_prac_err">Max 100</span>
+      </div>
+    </div>
+    <div class="gp-badge" id="oops_prac_gp"><div class="gp-dot" id="oops_prac_dot"></div><span class="gp-text" id="oops_prac_text">Enter marks above</span><span class="gp-grade" id="oops_prac_grade"></span></div>
+  </div>
+
+  <div class="card" id="card-cws_prac">
+    <div class="card-header">
+      <span class="subject-name">CWS Practical</span>
+      <span class="subject-type">50 marks · 1 credit</span>
+    </div>
+    <div class="inputs-row single">
+      <div class="input-group">
+        <label>Marks (max 50)</label>
+        <input type="number" id="cws_prac" min="0" max="50" placeholder="0–50" oninput="liveGP('cws_prac','prac50')">
+        <span class="error-msg" id="cws_prac_err">Max 50</span>
+      </div>
+    </div>
+    <div class="gp-badge" id="cws_prac_gp"><div class="gp-dot" id="cws_prac_dot"></div><span class="gp-text" id="cws_prac_text">Enter marks above</span><span class="gp-grade" id="cws_prac_grade"></span></div>
+  </div>
+
+  <button class="calc-btn" onclick="calculate()">⚡ Calculate SGPA</button>
+
+  <div class="result-box" id="result">
+    <div class="sgpa-label">Your SGPA</div>
+    <div class="sgpa-value" id="sgpa_val">—</div>
+    <div class="sgpa-verdict" id="sgpa_verdict"></div>
+    <div class="progress-bar"><div class="progress-fill" id="progress_fill" style="width:0%"></div></div>
+
+    <table class="result-table" style="margin-top:24px">
+      <thead>
+        <tr>
+          <th>Subject</th>
+          <th>Total</th>
+          <th>Grade</th>
+          <th>GP</th>
+          <th>Credits</th>
+          <th>Points</th>
+        </tr>
+      </thead>
+      <tbody id="result_body"></tbody>
+    </table>
+
+    <button class="reset-btn" onclick="resetAll()">↺ Reset</button>
+  </div>
+</div>
+
+<script>
+const subjects = [
+  { id:'oops',      name:'OOPS',          type:'big',     credits:3 },
+  { id:'cao',       name:'CAO',           type:'big',     credits:3 },
+  { id:'toc',       name:'TOC',           type:'big',     credits:3 },
+  { id:'etc',       name:'ETC',           type:'small',   credits:2 },
+  { id:'mdm',       name:'MDM',           type:'small',   credits:2 },
+  { id:'oe',        name:'OE',            type:'small',   credits:2 },
+  { id:'dts',       name:'DTS',           type:'small',   credits:2 },
+  { id:'edm',       name:'EDM',           type:'small',   credits:2 },
+  { id:'oops_prac', name:'OOPS Practical',type:'prac100', credits:2 },
+  { id:'cws_prac',  name:'CWS Practical', type:'prac50',  credits:1 },
+];
+
+function getGP(total, type) {
+  if (type === 'big') {
+    if (total >= 91) return {gp:10, grade:'O'};
+    if (total >= 85) return {gp:9,  grade:'A+'};
+    if (total >= 76) return {gp:8,  grade:'A'};
+    if (total >= 66) return {gp:7,  grade:'B+'};
+    if (total >= 56) return {gp:6,  grade:'B'};
+    if (total >= 45) return {gp:5,  grade:'P'};
+    return {gp:0, grade:'F'};
+  }
+  if (type === 'small') {
+    if (total >= 46) return {gp:10, grade:'O'};
+    if (total >= 42) return {gp:9,  grade:'A+'};
+    if (total >= 38) return {gp:8,  grade:'A'};
+    if (total >= 33) return {gp:7,  grade:'B+'};
+    if (total >= 28) return {gp:6,  grade:'B'};
+    if (total >= 23) return {gp:5,  grade:'P'};
+    return {gp:0, grade:'F'};
+  }
+  if (type === 'prac50') {
+    if (total >= 46) return {gp:10, grade:'O'};
+    if (total >= 42) return {gp:9,  grade:'A+'};
+    if (total >= 38) return {gp:8,  grade:'A'};
+    if (total >= 34) return {gp:7,  grade:'B+'};
+    if (total >= 30) return {gp:6,  grade:'B'};
+    if (total >= 25) return {gp:5,  grade:'P'};
+    return {gp:0, grade:'F'};
+  }
+  if (type === 'prac100') {
+    if (total >= 91) return {gp:10, grade:'O'};
+    if (total >= 85) return {gp:9,  grade:'A+'};
+    if (total >= 76) return {gp:8,  grade:'A'};
+    if (total >= 66) return {gp:7,  grade:'B+'};
+    if (total >= 56) return {gp:6,  grade:'B'};
+    if (total >= 50) return {gp:5,  grade:'P'};
+    return {gp:0, grade:'F'};
+  }
+}
+
+const gradeClass = { 'O':'gp-O','A+':'gp-Ap','A':'gp-A','B+':'gp-Bp','B':'gp-B','P':'gp-P','F':'gp-F' };
+const dotClass   = { 'O':'dot-O','A+':'dot-Ap','A':'dot-A','B+':'dot-Bp','B':'dot-B','P':'dot-P','F':'dot-F' };
+
+function liveGP(id, type) {
+  let total = 0;
+  let valid = true;
+
+  if (type === 'big') {
+    const intEl = document.getElementById(id+'_int');
+    const extEl = document.getElementById(id+'_ext');
+    const intV = parseFloat(intEl.value);
+    const extV = parseFloat(extEl.value);
+
+    document.getElementById(id+'_int_err').style.display = (!isNaN(intV) && intV > 40) ? 'block' : 'none';
+    document.getElementById(id+'_ext_err').style.display = (!isNaN(extV) && extV > 60) ? 'block' : 'none';
+    intEl.classList.toggle('error', !isNaN(intV) && intV > 40);
+    extEl.classList.toggle('error', !isNaN(extV) && extV > 60);
+
+    if (isNaN(intV) || isNaN(extV)) valid = false;
+    else total = intV + extV;
+  } else if (type === 'small') {
+    const intEl = document.getElementById(id+'_int');
+    const extEl = document.getElementById(id+'_ext');
+    const intV = parseFloat(intEl.value);
+    const extV = parseFloat(extEl.value);
+
+    document.getElementById(id+'_int_err').style.display = (!isNaN(intV) && intV > 20) ? 'block' : 'none';
+    document.getElementById(id+'_ext_err').style.display = (!isNaN(extV) && extV > 30) ? 'block' : 'none';
+    intEl.classList.toggle('error', !isNaN(intV) && intV > 20);
+    extEl.classList.toggle('error', !isNaN(extV) && extV > 30);
+
+    if (isNaN(intV) || isNaN(extV)) valid = false;
+    else total = intV + extV;
+  } else {
+    const el = document.getElementById(id);
+    const v = parseFloat(el.value);
+    const max = type === 'prac100' ? 100 : 50;
+    document.getElementById(id+'_err').style.display = (!isNaN(v) && v > max) ? 'block' : 'none';
+    el.classList.toggle('error', !isNaN(v) && v > max);
+    if (isNaN(v)) valid = false;
+    else total = v;
+  }
+
+  const dotEl   = document.getElementById(id+'_dot') || document.getElementById(id.replace('_prac','_prac')+'_dot');
+  const textEl  = document.getElementById(id+'_text') || document.getElementById(id+'_text');
+  const gradeEl = document.getElementById(id+'_grade') || document.getElementById(id+'_grade');
+
+  // handle prac ids
+  const dotId   = id.includes('prac') ? id+'_dot'   : id+'_dot';
+  const textId  = id.includes('prac') ? id+'_text'  : id+'_text';
+  const gradeId = id.includes('prac') ? id+'_grade' : id+'_grade';
+
+  if (!valid) {
+    document.getElementById(textId).textContent = 'Enter marks above';
+    document.getElementById(textId).className = 'gp-text';
+    document.getElementById(gradeId).textContent = '';
+    document.getElementById(dotId).className = 'gp-dot';
+    return;
+  }
+
+  const result = getGP(total, type);
+  document.getElementById(dotId).className = 'gp-dot ' + dotClass[result.grade];
+  document.getElementById(textId).textContent = `Total: ${total} → GP ${result.gp}`;
+  document.getElementById(textId).className = 'gp-text active';
+  document.getElementById(gradeId).textContent = result.grade;
+  document.getElementById(gradeId).className = 'gp-grade ' + gradeClass[result.grade];
+}
+
+function calculate() {
+  let totalPoints = 0;
+  let totalCredits = 22;
+  let rows = '';
+  let hasEmpty = false;
+
+  for (const s of subjects) {
+    let total = 0;
+    let valid = true;
+
+    if (s.type === 'big') {
+      const i = parseFloat(document.getElementById(s.id+'_int').value);
+      const e = parseFloat(document.getElementById(s.id+'_ext').value);
+      if (isNaN(i) || isNaN(e)) { valid = false; hasEmpty = true; }
+      else total = i + e;
+    } else if (s.type === 'small') {
+      const i = parseFloat(document.getElementById(s.id+'_int').value);
+      const e = parseFloat(document.getElementById(s.id+'_ext').value);
+      if (isNaN(i) || isNaN(e)) { valid = false; hasEmpty = true; }
+      else total = i + e;
+    } else {
+      const v = parseFloat(document.getElementById(s.id).value);
+      if (isNaN(v)) { valid = false; hasEmpty = true; }
+      else total = v;
+    }
+
+    if (!valid) {
+      rows += `<tr><td>${s.name}</td><td>—</td><td>—</td><td>—</td><td>${s.credits}</td><td>—</td></tr>`;
+      continue;
+    }
+
+    const r = getGP(total, s.type);
+    const pts = r.gp * s.credits;
+    totalPoints += pts;
+    rows += `<tr>
+      <td>${s.name}</td>
+      <td>${total}</td>
+      <td class="${gradeClass[r.grade]}">${r.grade}</td>
+      <td class="${gradeClass[r.grade]}">${r.gp}</td>
+      <td>${s.credits}</td>
+      <td>${pts}</td>
+    </tr>`;
+  }
+
+  const filledCredits = hasEmpty ? '—' : 22;
+  const sgpa = hasEmpty ? (totalPoints / 22).toFixed(2) : (totalPoints / 22).toFixed(2);
+  const sgpaNum = totalPoints / 22;
+
+  rows += `<tr class="total-row">
+    <td colspan="5">SGPA (${totalPoints} ÷ 22)</td>
+    <td>${sgpaNum.toFixed(2)}</td>
+  </tr>`;
+
+  document.getElementById('result_body').innerHTML = rows;
+
+  const val = sgpaNum.toFixed(2);
+  document.getElementById('sgpa_val').textContent = val;
+  document.getElementById('sgpa_val').style.color =
+    sgpaNum >= 9 ? '#a78bfa' :
+    sgpaNum >= 8 ? '#4ade80' :
+    sgpaNum >= 7 ? '#f7c26a' :
+    sgpaNum >= 5 ? '#fb923c' : '#f87171';
+
+  const verdict =
+    sgpaNum >= 9.5 ? '🏆 Outstanding! You crushed it!' :
+    sgpaNum >= 9   ? '🌟 Excellent! Top performer!' :
+    sgpaNum >= 8   ? '🎯 Very Good! 8+ CGPA secured!' :
+    sgpaNum >= 7   ? '👍 Good! Push harder next sem!' :
+    sgpaNum >= 5   ? '⚠️ Passed. You can do better!' :
+                     '❌ Some subjects failed. Atkt needed.';
+
+  document.getElementById('sgpa_verdict').textContent = verdict;
+  document.getElementById('progress_fill').style.width = Math.min((sgpaNum/10)*100, 100) + '%';
+
+  const box = document.getElementById('result');
+  box.classList.add('show');
+  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function resetAll() {
+  document.querySelectorAll('input[type="number"]').forEach(el => el.value = '');
+  subjects.forEach(s => {
+    const id = s.id;
+    const dotId = id+'_dot', textId = id+'_text', gradeId = id+'_grade';
+    if (document.getElementById(dotId)) {
+      document.getElementById(dotId).className = 'gp-dot';
+      document.getElementById(textId).textContent = 'Enter marks above';
+      document.getElementById(textId).className = 'gp-text';
+      document.getElementById(gradeId).textContent = '';
+    }
+  });
+  document.getElementById('result').classList.remove('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
